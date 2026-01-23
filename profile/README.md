@@ -1,19 +1,21 @@
-![Kaweah Tech](https://github.com/kaweah-tech/.github/assets/2280384/097228a8-ea5e-4c51-8ac0-dc84e359255a)
-## Software Development Expertise
+![Kaweah Tech Logo Image](https://github.com/user-attachments/assets/ec19fa3d-7eca-4b1f-8c0a-95a445599e62)
+## Software Development & Technical Advisory
 
-### _Kaweah Tech empowers businesses and innovators in the Central Valley by delivering expertly designed and developed websites, mobile apps, and software._
+### _Kaweah Tech partners with businesses and organizations to design, build, and evolve reliable software systems, digital products, and technical foundations._
 
 ### 🏠 Local
-Based in Tulare, California and focused on supporting the very diverse and specialized businesses and organizations that make up the thriving Central Valley.
+Based in Tulare, California and deeply connected to the Central Valley. We focus on supporting the specialized needs of local businesses while bringing enterprise-grade engineering practices home.
 
 ### 💪 Capable
-Leveraging the latest technologies and design principles to deliver high performing websites, mobile apps, and custom software on time and to exact specifications.
+From high-performance websites and mobile apps to custom software, cloud infrastructure, and AI-powered systems. We work across the full stack to deliver solutions that are scalable, secure, and built to last.
+
+### 🧠 Thoughtful
+More than implementation. We help organizations make sound technical decisions through clear communication, pragmatic design, and a strong understanding of business constraints and long-term impact.
 
 ### ⌛ Experienced
-Engineering and project management expertise earned over 16 years working with companies of all sizes, from single entrepreneur start-ups and family businesses, to Fortune 500 companies.
+Over two decades of engineering and leadership experience across startups, manufacturing, consulting, and enterprise environments, including work with small teams and Fortune 500 companies.
 
 ---
-### Expand your technological capabilities by partnering with local expertise that you can depend on.
+### Build with confidence by partnering with a local technical team that values clarity, craftsmanship, and long-term success.
 
 #### [ℹ️ More about Kaweah Tech](https://kaweah.tech)
-
