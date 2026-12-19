@@ -1,4 +1,4 @@
-![Kaweah Tech Logo Image](https://github.com/user-attachments/assets/ec19fa3d-7eca-4b1f-8c0a-95a445599e62)
+![Kaweah Tech banner](https://raw.githubusercontent.com/kaweah-tech/.github/main/profile/banner.webp)
 ## Software Development & Technical Advisory
 
 ### _Kaweah Tech partners with businesses and organizations to design, build, and evolve reliable software systems, digital products, and technical foundations._
