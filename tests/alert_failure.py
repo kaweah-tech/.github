@@ -52,7 +52,7 @@ assert posts == [{'text': (
 )}], posts
 
 alert({'deploy': 'cancelled'})
-assert posts[0]['text'].startswith('🔴 *kaweah-tech/example: Production "Deploy" was cancelled or timed out*\n'), posts
+assert posts[0]['text'].startswith('🔴 *kaweah-tech/example: Production "Deploy" timed out*\n'), posts
 
 missing = alert({'deploy': 'failure'}, webhook='')
 assert missing.returncode == 1 and 'GOOGLE_CHAT_WEBHOOK_URL is not available' in missing.stdout and not posts

@@ -5,7 +5,7 @@ Kaweah Tech's organization profile, and the workflows its repositories share. **
 ## Failure alerts
 
 [`alertFailure.yml`](.github/workflows/alertFailure.yml) posts to Google Chat when a production deploy or an app release
-fails, times out or is cancelled. Every workflow that ships to production or to an app store ends with this job:
+fails or times out. Every workflow that ships to production or to an app store ends with this job:
 
 ```yaml
   alert-failure:
@@ -26,6 +26,7 @@ fails, times out or is cancelled. Every workflow that ships to production or to 
 - **List every other job of the workflow in `needs`.** A job left out fails without an alert.
 - **Keep `always()`.** Without it, GitHub skips the job when something it needs has failed. A run where nothing went wrong
   skips the alert and uses no runner.
+- A run that was cancelled raises no alert: someone stopped it, or a newer deploy took its place in the queue.
 - **Narrow `if` only for runs that don't ship to production**, like a stage build or a dry run:
   `${{ always() && !inputs.dry-run }}`.
 - `version` is optional.

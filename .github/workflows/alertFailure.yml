@@ -37,13 +37,13 @@ permissions: {}
 jobs:
   alert:
     name: Post to Google Chat
-    # A job that times out counts as cancelled. always() keeps a cancelled run from cancelling its own alert.
-    if: ${{ always() && (contains(fromJSON(inputs.needs).*.result, 'failure') || contains(fromJSON(inputs.needs).*.result, 'cancelled')) }}
+    # A job that timed out has the result `cancelled`, in a run that wasn't. A run that was cancelled raises nothing: someone
+    # stopped it, or a newer deploy took its place in the queue.
+    if: ${{ !cancelled() && (contains(fromJSON(inputs.needs).*.result, 'failure') || contains(fromJSON(inputs.needs).*.result, 'cancelled')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Post to Google Chat
-        if: ${{ always() }}
         env:
           # `github` is the caller's context here, so these all describe the run that failed.
           ACTOR: ${{ github.triggering_actor }}
@@ -61,7 +61,7 @@ jobs:
           payload=$(jq -n '
             (env.NEEDS | fromjson | to_entries
               | map(select(.value.result == "failure" or .value.result == "cancelled"))) as $bad
-            | (if any($bad[]; .value.result == "failure") then "failed" else "was cancelled or timed out" end) as $what
+            | (if any($bad[]; .value.result == "failure") then "failed" else "timed out" end) as $what
             | (if env.VERSION == "" then "" else " \(env.VERSION)" end) as $version
             | { text: ([
                 "🔴 *\(env.REPOSITORY): \(env.WORKFLOW)\($version) \($what)*",
