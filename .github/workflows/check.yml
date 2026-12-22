@@ -1,0 +1,30 @@
+name: Check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check Workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+
+      - name: Lint Workflows
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+
+      - name: Test the Alert
+        run: python3 tests/alert_failure.py
+
+  # The script's test can't evaluate the workflow's `if`. GitHub does here: with nothing failed, no alert may run.
+  stay-quiet:
+    name: Stay Quiet on Success
+    permissions: {}
+    uses: ./.github/workflows/alertFailure.yml
+    with:
+      needs: '{ "deploy": { "result": "success", "outputs": {} }, "beta": { "result": "skipped", "outputs": {} } }'

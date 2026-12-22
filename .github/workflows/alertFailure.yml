@@ -1,0 +1,73 @@
+name: Alert Failure
+
+# The one failure alert every Kaweah Tech repo uses. README.md says how to call it. What the alert says, where it goes
+# and which results raise it are all decided here, and callers follow `main`, so a merge here changes every repo at once.
+#
+# This repo is public: keep webhook URLs, client names and anything else private out of it.
+
+on:
+  workflow_call:
+    inputs:
+      needs:
+        description: The caller's `toJSON(needs)`. It decides whether to alert and names the jobs that failed.
+        type: string
+        required: true
+      version:
+        description: The version being shipped, if the caller knows it
+        type: string
+        required: false
+    secrets:
+      GOOGLE_CHAT_WEBHOOK_URL:
+        description: The space's incoming webhook. Not `required`, so the step below can say what is missing.
+        required: false
+  # Run it by hand to see a change to the message in the real space.
+  workflow_dispatch:
+    inputs:
+      needs:
+        description: Job results to report, in the shape of `toJSON(needs)`
+        type: string
+        default: '{ "test-alert": { "result": "failure" } }'
+      version:
+        description: Version to show
+        type: string
+        default: v0.0.0-test
+
+permissions: {}
+
+jobs:
+  alert:
+    name: Post to Google Chat
+    # A job that times out counts as cancelled. always() keeps a cancelled run from cancelling its own alert.
+    if: ${{ always() && (contains(fromJSON(inputs.needs).*.result, 'failure') || contains(fromJSON(inputs.needs).*.result, 'cancelled')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Post to Google Chat
+        if: ${{ always() }}
+        env:
+          # `github` is the caller's context here, so these all describe the run that failed.
+          ACTOR: ${{ github.triggering_actor }}
+          NEEDS: ${{ inputs.needs }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
+          VERSION: ${{ inputs.version }}
+          WEBHOOK_URL: ${{ secrets.GOOGLE_CHAT_WEBHOOK_URL }}
+          WORKFLOW: ${{ github.workflow }}
+        run: |
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "::error::GOOGLE_CHAT_WEBHOOK_URL is not available to $REPOSITORY, so nobody was alerted to this failure."
+            exit 1
+          fi
+          payload=$(jq -n '
+            (env.NEEDS | fromjson | to_entries
+              | map(select(.value.result == "failure" or .value.result == "cancelled"))) as $bad
+            | (if any($bad[]; .value.result == "failure") then "failed" else "was cancelled or timed out" end) as $what
+            | (if env.VERSION == "" then "" else " \(env.VERSION)" end) as $version
+            | { text: ([
+                "🔴 *\(env.REPOSITORY): \(env.WORKFLOW)\($version) \($what)*",
+                "Jobs: \($bad | map("\(.key) (\(.value.result))") | join(", "))",
+                "Started by: \(env.ACTOR)",
+                "<\(env.RUN_URL)|Open the run>"
+              ] | join("\n")) }')
+          curl -fsS --retry 3 --max-time 20 -o /dev/null -H 'Content-Type: application/json; charset=UTF-8' \
+            --data "$payload" "$WEBHOOK_URL"
